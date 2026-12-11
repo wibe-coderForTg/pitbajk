@@ -5,116 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>2D Питбайк — Вилли</title>
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    body, canvas, .btn {
-      touch-action: none;
-    }
-    body {
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background: #1a1a2e;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    canvas {
-      display: block;
-    }
-    .ui-overlay {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      color: white;
-      background: rgba(0, 0, 0, 0.5);
-      padding: 12px 18px;
-      border-radius: 12px;
-      pointer-events: none;
-    }
-    .ui-overlay h2 {
-      margin: 0 0 5px 0;
-      font-size: 18px;
-      color: #ff6b35;
-    }
-    .ui-overlay p {
-      margin: 3px 0;
-      font-size: 14px;
-    }
-    .controls {
-      position: fixed;
-      bottom: 30px;
-      right: 30px;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-    .btn {
-      width: 85px;
-      height: 85px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.3);
-      background: rgba(255, 107, 53, 0.85);
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
-      transition: transform 0.08s, background 0.1s;
-    }
-    .btn:active, .btn.active {
-      transform: scale(0.92);
-      background: #ff4500;
-      border-color: white;
-    }
-    .btn-down {
-      background: rgba(58, 134, 255, 0.85);
-    }
-    .btn-down:active, .btn-down.active {
-      background: #1d6ef2;
-    }
-    .arrow {
-      font-size: 26px;
-      line-height: 1;
-    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, canvas, .btn { touch-action: none; }
+    body { margin: 0; overflow: hidden; background: #1a1a2e; font-family: sans-serif; }
+    canvas { display: block; }
+    .ui { position: fixed; top: 15px; left: 15px; color: #fff; background: rgba(0,0,0,0.55); padding: 10px 15px; border-radius: 10px; pointer-events: none; }
+    .ui h2 { margin: 0 0 4px; font-size: 17px; color: #ff6b35; }
+    .ui p { margin: 2px 0; font-size: 14px; }
+    .controls { position: fixed; bottom: 25px; right: 25px; display: flex; flex-direction: column; gap: 14px; }
+    .btn { width: 85px; height: 85px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); background: rgba(255,107,53,0.9); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .btn:active, .btn.active { transform: scale(0.92); background: #ff4500; border-color: #fff; }
+    .btn-down { background: rgba(58,134,255,0.9); }
+    .btn-down:active, .btn-down.active { background: #1d6ef2; }
+    .arrow { font-size: 24px; line-height: 1; }
   </style>
 </head>
 <body>
-
-  <div class="ui-overlay">
+  <div class="ui">
     <h2>Питбайк 125cc</h2>
     <p>Угол: <span id="angle-val">0</span>°</p>
     <p>Скорость: <span id="speed-val">0</span> км/ч</p>
   </div>
-
   <div class="controls">
-    <button class="btn" id="btnUp">
-      <span class="arrow">▲</span>
-      <span>ГАЗ</span>
-    </button>
-    <button class="btn btn-down" id="btnDown">
-      <span class="arrow">▼</span>
-      <span>ТОРМОЗ</span>
-    </button>
+    <button class="btn" id="btnUp"><span class="arrow">▲</span><span>ГАЗ</span></button>
+    <button class="btn btn-down" id="btnDown"><span class="arrow">▼</span><span>ТОРМОЗ</span></button>
   </div>
-
   <canvas id="game"></canvas>
-
   <script>
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
     const angleDisplay = document.getElementById('angle-val');
     const speedDisplay = document.getElementById('speed-val');
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener('resize', resize);
     resize();
 
@@ -123,16 +46,8 @@
     const btnDown = document.getElementById('btnDown');
 
     function bindButton(btn, keyName) {
-      const start = (e) => {
-        e.preventDefault();
-        keys[keyName] = true;
-        btn.classList.add('active');
-      };
-      const end = (e) => {
-        e.preventDefault();
-        keys[keyName] = false;
-        btn.classList.remove('active');
-      };
+      const start = (e) => { e.preventDefault(); keys[keyName] = true; btn.classList.add('active'); };
+      const end = (e) => { e.preventDefault(); keys[keyName] = false; btn.classList.remove('active'); };
       btn.addEventListener('mousedown', start);
       btn.addEventListener('touchstart', start, { passive: false });
       btn.addEventListener('mouseup', end);
@@ -140,7 +55,6 @@
       btn.addEventListener('touchend', end);
       btn.addEventListener('touchcancel', end);
     }
-
     bindButton(btnUp, 'up');
     bindButton(btnDown, 'down');
 
@@ -148,230 +62,109 @@
       if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.up = true; btnUp.classList.add('active'); }
       if (e.code === 'ArrowDown' || e.code === 'KeyS') { keys.down = true; btnDown.classList.add('active'); }
     });
-
     window.addEventListener('keyup', (e) => {
       if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.up = false; btnUp.classList.remove('active'); }
       if (e.code === 'ArrowDown' || e.code === 'KeyS') { keys.down = false; btnDown.classList.remove('active'); }
     });
 
-    const bike = {
-      speed: 0,
-      distance: 0,
-      angle: 0,
-      angularVel: 0,
-      wheelRadius: 24,
-      wheelBase: 115,
-      crashed: false,
-      crashTimer: 0
-    };
-
+    const bike = { speed: 0, distance: 0, angle: 0, angularVel: 0, wheelRadius: 24, wheelBase: 115, crashed: false, crashTimer: 0 };
     let particles = [];
-
-    function spawnSmoke(x, y) {
-      particles.push({
-        x: x,
-        y: y,
-        vx: -2 - Math.random() * 2,
-        vy: -0.5 - Math.random() * 1.5,
-        alpha: 0.7,
-        size: 4 + Math.random() * 6
-      });
-    }
 
     function update() {
       const groundY = canvas.height - 90;
-
       if (bike.crashed) {
-        bike.crashTimer--;
-        bike.speed *= 0.92;
-        if (bike.crashTimer <= 0) {
-          bike.crashed = false;
-          bike.angle = 0;
-          bike.angularVel = 0;
-          bike.speed = 0;
-        }
+        bike.crashTimer--; bike.speed *= 0.92;
+        if (bike.crashTimer <= 0) { bike.crashed = false; bike.angle = 0; bike.angularVel = 0; bike.speed = 0; }
         return;
       }
-
-      if (keys.up) {
-        bike.speed += 0.35;
-        bike.angularVel += 0.0042;
-      } else {
-        bike.speed *= 0.985;
-      }
-
-      if (keys.down) {
-        bike.speed -= 0.4;
-        if (bike.speed < 0) bike.speed = 0;
-        bike.angularVel -= 0.0065;
-      }
-
+      if (keys.up) { bike.speed += 0.35; bike.angularVel += 0.0042; }
+      else { bike.speed *= 0.985; }
+      if (keys.down) { bike.speed = Math.max(0, bike.speed - 0.4); bike.angularVel -= 0.0065; }
       if (bike.speed > 18) bike.speed = 18;
-
-      if (bike.angle > 0) {
-        const gravityPull = 0.0023 * Math.cos(bike.angle * 0.85);
-        bike.angularVel -= gravityPull;
-      }
-
-      bike.angle += bike.angularVel;
-      bike.angularVel *= 0.92;
-      bike.distance += bike.speed;
-
-      if (bike.angle < 0) {
-        bike.angle = 0;
-        if (bike.angularVel < -0.03) {
-          bike.angularVel = -bike.angularVel * 0.25;
-        } else {
-          bike.angularVel = 0;
-        }
-      }
-
+      if (bike.angle > 0) bike.angularVel -= 0.0023 * Math.cos(bike.angle * 0.85);
+      bike.angle += bike.angularVel; bike.angularVel *= 0.92; bike.distance += bike.speed;
+      if (bike.angle < 0) { bike.angle = 0; bike.angularVel = bike.angularVel < -0.03 ? -bike.angularVel * 0.25 : 0; }
       const deg = bike.angle * (180 / Math.PI);
-      if (deg > 88) {
-        bike.crashed = true;
-        bike.crashTimer = 70;
-      }
-
+      if (deg > 88) { bike.crashed = true; bike.crashTimer = 70; }
       if (keys.up && Math.random() < 0.6) {
-        const rearX = canvas.width * 0.25;
-        const rearY = groundY - bike.wheelRadius;
-        const pipeX = rearX - Math.cos(bike.angle) * 20 - Math.sin(bike.angle) * 35;
-        const pipeY = rearY + Math.sin(bike.angle) * 20 - Math.cos(bike.angle) * 35;
-        spawnSmoke(pipeX, pipeY);
+        const rx = canvas.width * 0.25, ry = groundY - bike.wheelRadius;
+        particles.push({ x: rx - Math.cos(bike.angle)*20 - Math.sin(bike.angle)*35, y: ry + Math.sin(bike.angle)*20 - Math.cos(bike.angle)*35, alpha: 0.7, size: 5 });
       }
-
       for (let i = particles.length - 1; i >= 0; i--) {
-        let p = particles[i];
-        p.x += p.vx - bike.speed * 0.5;
-        p.y += p.vy;
-        p.size += 0.25;
-        p.alpha -= 0.02;
+        let p = particles[i]; p.x -= 2 + bike.speed * 0.5; p.y -= 1; p.size += 0.25; p.alpha -= 0.02;
         if (p.alpha <= 0) particles.splice(i, 1);
       }
-
       angleDisplay.textContent = Math.round(deg);
       speedDisplay.textContent = Math.round(bike.speed * 5.5);
     }
-
-    function drawWheel(x, y, radius, rotation) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rotation);
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fillStyle = '#181818';
-      ctx.fill();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#0d0d0d';
-      ctx.stroke();
-
-      ctx.fillStyle = '#0d0d0d';
-      for (let i = 0; i < 12; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI * 2) / 12);
-        ctx.fillRect(-3, -radius - 3, 6, 4);
-        ctx.restore();
-      }
-
-      ctx.beginPath();
-      ctx.arc(0, 0, radius - 7, 0, Math.PI * 2);
-      ctx.strokeStyle = '#888';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.strokeStyle = '#bbb';
-      ctx.lineWidth = 1.2;
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a) * (radius - 7), Math.sin(a) * (radius - 7));
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      ctx.arc(0, 0, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#ff6b35';
-      ctx.fill();
-
+        function drawWheel(x, y, radius, rotation) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rotation);
+      ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI * 2); ctx.fillStyle = '#181818'; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = '#0d0d0d'; ctx.stroke();
+      for (let i = 0; i < 12; i++) { ctx.save(); ctx.rotate(i * Math.PI / 6); ctx.fillRect(-3, -radius - 3, 6, 4); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(0, 0, radius - 7, 0, Math.PI * 2); ctx.strokeStyle = '#888'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*(radius-7), Math.sin(a)*(radius-7)); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fillStyle = '#ff6b35'; ctx.fill();
       ctx.restore();
     }
 
     function draw() {
       const groundY = canvas.height - 90;
-
       const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-      skyGrad.addColorStop(0, '#16213e');
-      skyGrad.addColorStop(1, '#3a506b');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, canvas.width, groundY);
+      skyGrad.addColorStop(0, '#16213e'); skyGrad.addColorStop(1, '#3a506b');
+      ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, canvas.width, groundY);
 
-      ctx.fillStyle = '#24344d';
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
+      ctx.fillStyle = '#24344d'; ctx.beginPath(); ctx.moveTo(0, groundY);
       for (let x = 0; x <= canvas.width + 200; x += 200) {
         const offset = (bike.distance * 0.15) % 400;
-        const h = 110 + Math.sin((x + offset) * 0.01) * 50;
-        ctx.lineTo(x - offset, groundY - h);
+        ctx.lineTo(x - offset, groundY - (110 + Math.sin((x + offset) * 0.01) * 50));
       }
-      ctx.lineTo(canvas.width, groundY);
-      ctx.fill();
+      ctx.lineTo(canvas.width, groundY); ctx.fill();
 
-      ctx.fillStyle = '#2b2d42';
-      ctx.fillRect(0, groundY, canvas.width, 90);
+      ctx.fillStyle = '#2b2d42'; ctx.fillRect(0, groundY, canvas.width, 90);
+      ctx.fillStyle = '#ff6b35'; ctx.fillRect(0, groundY, canvas.width, 4);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      for (let x = -(bike.distance % 120); x < canvas.width; x += 120) ctx.fillRect(x, groundY + 35, 50, 6);
 
-      ctx.fillStyle = '#ff6b35';
-      ctx.fillRect(0, groundY, canvas.width, 4);
+      particles.forEach(p => { ctx.fillStyle = `rgba(210,210,210,${p.alpha})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); });
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      const stripeSpacing = 120;
-      const stripeOffset = bike.distance % stripeSpacing;
-      for (let x = -stripeOffset; x < canvas.width; x += stripeSpacing) {
-        ctx.fillRect(x, groundY + 35, 50, 6);
+      const rx = canvas.width * 0.25, ry = groundY - bike.wheelRadius, rot = bike.distance / bike.wheelRadius;
+      ctx.save(); ctx.translate(rx, ry); ctx.rotate(-bike.angle);
+
+      ctx.strokeStyle = '#aaa'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(42, -12); ctx.stroke();
+      ctx.strokeStyle = '#ffbe0b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(28, -8); ctx.lineTo(44, -36); ctx.stroke();
+      ctx.fillStyle = '#777'; ctx.fillRect(38, -22, 34, 24); ctx.fillStyle = '#444'; ctx.fillRect(44, -34, 22, 14);
+      ctx.strokeStyle = '#ccc'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(64, -26); ctx.lineTo(75, -18); ctx.lineTo(20, -34); ctx.stroke();
+      ctx.fillStyle = '#222'; ctx.fillRect(-14, -40, 36, 11);
+      ctx.strokeStyle = '#e63946'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(42, -12); ctx.lineTo(84, -48); ctx.lineTo(44, -36); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = '#f4a261'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(80, -56); ctx.lineTo(bike.wheelBase, 0); ctx.stroke();
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(80, -56); ctx.lineTo(75, -72); ctx.lineTo(82, -72); ctx.stroke();
+
+      ctx.fillStyle = '#ff6b35'; ctx.beginPath(); ctx.moveTo(-16, -44); ctx.lineTo(45, -42); ctx.lineTo(76, -54); ctx.lineTo(45, -34); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.moveTo(10, -44); ctx.lineTo(62, -48); ctx.lineTo(60, -42); ctx.lineTo(12, -39); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff6b35'; ctx.beginPath(); ctx.moveTo(88, -36); ctx.quadraticCurveTo(112, -42, 128, -30); ctx.lineTo(92, -31); ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = '#1d3557'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(35, -43); ctx.lineTo(54, -24); ctx.lineTo(48, -4); ctx.stroke();
+      ctx.strokeStyle = '#e63946'; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(35, -45); ctx.lineTo(44, -76); ctx.stroke();
+      ctx.strokeStyle = '#f1faee'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(44, -74); ctx.lineTo(62, -68); ctx.lineTo(77, -71); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(47, -90, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#00b4d8'; ctx.fillRect(50, -94, 9, 6);
+      ctx.fillStyle = '#ff6b35'; ctx.beginPath(); ctx.moveTo(46, -100); ctx.lineTo(63, -97); ctx.lineTo(52, -95); ctx.fill();
+
+      drawWheel(0, 0, bike.wheelRadius, wheelRot);
+      drawWheel(bike.wheelBase, 0, bike.wheelRadius, wheelRot);
+      ctx.restore();
+
+      if (bike.crashed) {
+        ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ff4500'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('ПЕРЕВОРОТ!', canvas.width / 2, canvas.height / 2);
       }
+    }
 
-      particles.forEach(p => {
-        ctx.fillStyle = `rgba(210, 210, 210, ${p.alpha})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      const rearWheelX = canvas.width * 0.25;
-      const rearWheelY = groundY - bike.wheelRadius;
-      const wheelRot = bike.distance / bike.wheelRadius;
-
-      ctx.save();
-      ctx.translate(rearWheelX, rearWheelY);
-      ctx.rotate(-bike.angle);
-
-      ctx.strokeStyle = '#aaa';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(42, -12);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#ffbe0b';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(28, -8);
-      ctx.lineTo(44, -36);
-      ctx.stroke();
-
-      ctx.fillStyle = '#777';
-      ctx.fillRect(38, -22, 34, 24);
-      ctx.fillStyle = '#444';
-      ctx.fillRect(44, -34, 22, 14);
-
-      ctx.strokeStyle = '#ccc';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(64, -26);
-      ctx.lineTo(75, -18);
-      ctx.lineTo(20, -34);
-      ctx.stroke();
-
-      ctx.fillStyle = '#222';
-   
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    loop();
+  </script>
+</body>
+</html>
