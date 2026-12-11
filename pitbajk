@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pitbike Wheelie — @wayzg</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1d24;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .watermark {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: rgba(255, 255, 255, 0.75);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .hud {
+      position: fixed;
+      top: 34px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .stats-box {
+      background: rgba(15, 20, 30, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .stats-box b {
+      color: #ffb300;
+    }
+    .level-bar-wrap {
+      width: 120px;
+      height: 6px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 3px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .level-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6d00, #ffd600);
+      transition: width 0.2s;
+    }
+    .top-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      background: rgba(15, 20, 30, 0.82);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+    .wheelie-live {
+      position: fixed;
+      top: 125px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffd600;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 15;
+      text-align: center;
+    }
+    .controls {
+      position: fixed;
+      bottom: 24px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 16;
+    }
+    .ctrl-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: rgba(20, 25, 35, 0.78);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 30px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+    .ctrl-btn span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+    .ctrl-btn.active {
+      background: #ff5722;
+      border-color: #ffccbc;
+      transform: scale(0.94);
+    }
+    .ctrl-btn.brake.active {
+      background: #e53935;
+    }
+    .crash-banner {
+      position: fixed;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(183, 28, 28, 0.94);
+      border: 2px solid #ffcdd2;
+      color: #fff;
+      padding: 16px 24px;
+      border-radius: 16px;
+      text-align: center;
+      z-index: 25;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      width: 82%;
+      max-width: 320px;
+    }
+    .crash-banner h3 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+    }
+    .crash-banner p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    /* Модальные окна */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+    }
+    .modal {
+      background: #1e2430;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 380px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+    }
+    .modal-header {
+      padding: 14px 16px;
+      background: #151922;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .close-btn {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-info h4 {
+      margin: 0 0 3px 0;
+      font-size: 14px;
+    }
+    .card-info p {
+      margin: 0;
+      font-size: 12px;
+      color: #b0bec5;
+    }
+    .buy-btn {
+      background: #ff6d00;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .buy-btn:disabled {
+      background: #37474f;
+      color: #90a4ae;
+      cursor: not-allowed;
+    }
+    .color-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #cfd8dc;
+      margin-bottom: 6px;
+    }
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 3px #000;
+    }
+    .swatch.selected {
+      border-color: #ffd600;
+      box-shadow: 0 0 0 2px #ffd600;
+    }
+    .code-input-wrap {
+      display: flex;
+      gap: 8px;
+    }
+    .code-input {
+      flex: 1;
+      background: #11151c;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .code-msg {
+      font-size: 12px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="watermark">@wayzg</div>
+
+  <div class="hud">
+    <div class="stats-box">
+      <div>Очки: <b id="scoreVal">0</b></div>
+      <div>Уровень: <b id="levelVal">1</b> (<span id="xpText">0/150</span>)</div>
+      <div class="level-bar-wrap"><div class="level-bar" id="levelBar"></div></div>
+      <div style="margin-top:4px;">Скорость: <b id="speedVal">0</b> / 210 км/ч</div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnSound">🔊 Звук: ВКЛ</button>
+      <button class="icon-btn" id="btnUpgrades">⚙️ Тюнинг</button>
+      <button class="icon-btn" id="btnStyle">🎨 Покраска</button>
+      <button class="icon-btn" id="btnSecret">🔑 Код</button>
+    </div>
+  </div>
+
+  <div class="wheelie-live" id="wheelieLive">ВИЛЛИ +0</div>
+
+  <div class="crash-banner" id="crashBanner">
+    <h3>ПЕРЕВОРОТ!</h3>
+    <p>Передержал газ! Нажми любую кнопку, чтобы встать.</p>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" id="btnUp">▲<span>ГАЗ</span></button>
+    <button class="ctrl-btn brake" id="btnDown">▼<span>ТОРМОЗ</span></button>
+  </div>
+
+  <!-- Модальное окно: Тюнинг -->
+  <div class="modal-overlay" id="modalUpgrades">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ Тюнинг питбайка</h2>
+        <button class="close-btn" data-close="modalUpgrades">✕</button>
+      </div>
+      <div class="modal-body" id="upgradesList"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Магазин перекрасок -->
+  <div class="modal-overlay" id="modalStyle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎨 Покраска и экипировка</h2>
+        <button class="close-btn" data-close="modalStyle">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="color-section-title">Пластик питбайка (100 очков за цвет)</div>
+          <div class="swatches" id="bikeSwatches"></div>
+        </div>
+        <div>
+          <div class="color-section-title">Шлем райдера (80 очков за цвет)</div>
+          <div class="swatches" id="helmetSwatches"></div>
+        </div>
+        <div>
+          <div class="color-section-title">Экипировка / джерси (80 очков за цвет)</div>
+          <div class="swatches" id="suitSwatches"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Секретный код -->
+  <div class="modal-overlay" id="modalSecret">
+    <div class="modal">
+      <div class="modal-header">
