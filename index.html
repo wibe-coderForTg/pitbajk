@@ -1,49 +1,31 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>2D Питбайк 125cc</title>
-  <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body, canvas, .btn { touch-action: none; }
-    body { margin: 0; overflow: hidden; background: #1a1025; font-family: 'Segoe UI', Roboto, sans-serif; }
-    canvas { display: block; }
-    .hud {
-      position: fixed; top: 14px; left: 14px;
-      background: rgba(15, 20, 35, 0.78);
-      border: 1px solid rgba(255, 107, 53, 0.45);
-      color: #fff; padding: 12px 16px; border-radius: 12px;
-      pointer-events: none; min-width: 190px;
-    }
-    .hud h1 { margin: 0 0 6px; font-size: 16px; color: #ff6b35; text-transform: uppercase; }
-    .row { display: flex; justify-content: space-between; margin: 3px 0; font-size: 13px; }
-    .val { font-weight: bold; color: #ffd166; }
-    .sep { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15); }
-    .top-right { position: fixed; top: 14px; right: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; z-index: 10; }
-    .tool-btn {
-      background: rgba(15, 20, 35, 0.82); color: #eee;
-      border: 1px solid rgba(255,255,255,0.25);
-      padding: 8px 12px; border-radius: 10px; font-size: 12px; cursor: pointer;
-    }
-    .tool-btn:active { transform: scale(0.95); }
-    .controls { position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 14px; z-index: 10; }
-    .btn {
-      width: 88px; height: 88px; border-radius: 50%;
-      border: 3px solid rgba(255,255,255,0.35);
-      background: linear-gradient(145deg, #ff7b47, #e64a19);
-      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-    }
-    .btn:active, .btn.active { transform: scale(0.91); filter: brightness(1.15); border-color: #fff; }
-    .btn-down { background: linear-gradient(145deg, #3a86ff, #1d5bbf); }
-    .arrow { font-size: 26px; line-height: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2D тыГей 125cc</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body, canvas, .btn { touch-action: none; }
+  body { margin: 0; overflow: hidden; background: #1a1025; font-family: sans-serif; }
+  canvas { display: block; }
+  .hud { position: fixed; top: 12px; left: 12px; background: rgba(15,20,35,0.82); border: 1px solid rgba(255,107,53,0.45); color: #fff; padding: 10px 14px; border-radius: 12px; pointer-events: none; min-width: 175px; }
+  .hud h1 { margin: 0 0 5px; font-size: 15px; color: #ff6b35; }
+  .row { display: flex; justify-content: space-between; margin: 2px 0; font-size: 13px; }
+  .val { font-weight: bold; color: #ffd166; }
+  .sep { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.15); }
+  .top-right { position: fixed; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 7px; align-items: flex-end; z-index: 10; }
+  .tbtn { background: rgba(15,20,35,0.85); color: #eee; border: 1px solid rgba(255,255,255,0.25); padding: 8px 12px; border-radius: 9px; font-size: 12px; cursor: pointer; }
+  .controls { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 14px; z-index: 10; }
+  .btn { width: 86px; height: 86px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); background: linear-gradient(145deg,#ff7b47,#e64a19); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  .btn:active, .btn.active { transform: scale(0.91); filter: brightness(1.15); border-color: #fff; }
+  .btn-down { background: linear-gradient(145deg,#3a86ff,#1d5bbf); }
+  .arrow { font-size: 25px; line-height: 1; }
+</style>
 </head>
 <body>
   <div class="hud">
-    <h1>Pitbike 125cc</h1>
+    <h1>PITBIKE 125CC</h1>
     <div class="row"><span>Угол:</span><span class="val"><span id="ang">0</span>°</span></div>
     <div class="row"><span>Скорость:</span><span class="val"><span id="spd">0</span> км/ч</span></div>
     <div class="row"><span>Дистанция:</span><span class="val"><span id="dst">0</span> м</span></div>
@@ -52,14 +34,12 @@
       <div class="row"><span>Рекорд:</span><span class="val" id="bst">0</span></div>
     </div>
   </div>
-
   <div class="top-right">
-    <button class="tool-btn" id="sndBtn">🔇 Звук: ВЫКЛ</button>
-    <button class="tool-btn" id="bgBtn">🖼️ Свой фон</button>
-    <button class="tool-btn" id="resetBgBtn" style="display:none; color:#ff6b35;">✖ Сбросить фон</button>
-    <input type="file" id="bgInput" accept="image/*" style="display:none;">
+    <button class="tbtn" id="sndBtn">🔇 Звук: ВЫКЛ</button>
+    <button class="tbtn" id="bgBtn">🖼️ Свой фон</button>
+    <button class="tbtn" id="rstBg" style="display:none;color:#ff6b35;">✖ Сбросить фон</button>
+    <input type="file" id="bgIn" accept="image/*" style="display:none;">
   </div>
-
   <div class="controls">
     <button class="btn" id="btnUp"><span class="arrow">▲</span><span>ГАЗ</span></button>
     <button class="btn btn-down" id="btnDown"><span class="arrow">▼</span><span>ТОРМОЗ</span></button>
@@ -69,7 +49,7 @@
 const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
 const angEl = document.getElementById('ang'), spdEl = document.getElementById('spd'), dstEl = document.getElementById('dst');
 const scrEl = document.getElementById('scr'), bstEl = document.getElementById('bst'), sndBtn = document.getElementById('sndBtn');
-const bgBtn = document.getElementById('bgBtn'), resetBgBtn = document.getElementById('resetBgBtn'), bgInput = document.getElementById('bgInput');
+const bgBtn = document.getElementById('bgBtn'), rstBg = document.getElementById('rstBg'), bgIn = document.getElementById('bgIn');
 
 let scale = 1, W = 800, H = 600;
 function resize() {
@@ -80,21 +60,14 @@ function resize() {
 window.addEventListener('resize', resize); resize();
 
 let customBg = null;
-bgBtn.addEventListener('click', () => bgInput.click());
-bgInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => { customBg = img; resetBgBtn.style.display = 'block'; };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-});
-resetBgBtn.addEventListener('click', () => {
-  customBg = null; bgInput.value = ''; resetBgBtn.style.display = 'none';
-});
+bgBtn.onclick = () => bgIn.click();
+bgIn.onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { const img = new Image(); img.onload = () => { customBg = img; rstBg.style.display = 'block'; }; img.src = ev.target.result; };
+  r.readAsDataURL(f);
+};
+rstBg.onclick = () => { customBg = null; bgIn.value = ''; rstBg.style.display = 'none'; };
 
 let audioCtx = null, osc = null, gain = null, soundOn = false;
 function initAudio() {
@@ -105,10 +78,10 @@ function initAudio() {
   osc.connect(gain); gain.connect(audioCtx.destination); osc.start();
   soundOn = true; sndBtn.textContent = '🔊 Звук: ВКЛ';
 }
-sndBtn.addEventListener('click', () => {
+sndBtn.onclick = () => {
   if (!audioCtx) initAudio();
   else { soundOn = !soundOn; sndBtn.textContent = soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ'; if (!soundOn) gain.gain.value = 0; }
-});
+};
 
 const keys = { up: false, down: false };
 const btnUp = document.getElementById('btnUp'), btnDown = document.getElementById('btnDown');
@@ -129,26 +102,18 @@ window.addEventListener('keyup', e => {
   if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.up = false; btnUp.classList.remove('active'); }
   if (e.code === 'ArrowDown' || e.code === 'KeyS') { keys.down = false; btnDown.classList.remove('active'); }
 });
- const bike = { speed: 0, dist: 0, angle: 0, vel: 0, y: 0, vy: 0, r: 26, base: 122, crash: 0, rpm: 0 };
+
+const bike = { speed: 0, dist: 0, angle: 0, vel: 0, y: 0, vy: 0, r: 26, base: 122, crash: 0, rpm: 0 };
 let score = 0, best = Number(localStorage.getItem('pitbike_best') || 0);
 bstEl.textContent = best;
 let particles = [];
 let ramps = [{ x: 650, w: 140, h: 46 }, { x: 1600, w: 165, h: 58 }, { x: 2650, w: 150, h: 50 }];
 let clouds = [{ x: 120, y: 65, s: 1 }, { x: 380, y: 45, s: 0.8 }, { x: 650, y: 80, s: 1.2 }];
 let trees =;
-
-// Генерация мелкого снега
-let snow = Array.from({ length: 95 }, () => ({
-  x: Math.random() * 1400,
-  y: Math.random() * 800,
-  r: 1 + Math.random() * 1.8,
-  vy: 0.7 + Math.random() * 1.1,
-  vx: -0.3 - Math.random() * 0.5,
-  a: 0.4 + Math.random() * 0.5
-}));
+let snow = Array.from({ length: 85 }, () => ({ x: Math.random()*1200, y: Math.random()*700, r: 1+Math.random()*1.8, vy: 0.7+Math.random(), vx: -0.3-Math.random()*0.5, a: 0.4+Math.random()*0.5 }));
 
 function spawnSmoke(x, y, dust) {
-  particles.push({ x, y, vx: -1.5 - Math.random()*2, vy: -0.4 - Math.random()*1.3, a: dust ? 0.5 : 0.75, s: dust ? 7 : 5, c: dust ? '230,180,120' : '220,220,220' });
+  particles.push({ x, y, vx: -1.5-Math.random()*2, vy: -0.4-Math.random()*1.3, a: dust ? 0.5 : 0.75, s: dust ? 7 : 5, c: dust ? '230,180,120' : '220,220,220' });
 }
 
 function update() {
@@ -213,126 +178,7 @@ function update() {
     trees[i] -= bike.speed * 0.65;
     if (trees[i] < -80) trees[i] = W + 80 + Math.random() * 140;
   }
-
-  // Движение снежинок
   for (let s of snow) {
-    s.x += s.vx - bike.speed * 0.35 + Math.sin(s.y * 0.03) * 0.25;
-    s.y += s.vy;
+    s.x += s.vx - bike.speed * 0.35 + Math.sin(s.y * 0.03) * 0.25; s.y += s.vy;
     if (s.y > groundY) { s.y = -5; s.x = Math.random() * W; }
-    if (s.x < -10) s.x = W + 10;
-    if (s.x > W + 10) s.x = -10;
-  }
-
-  angEl.textContent = Math.round(deg); spdEl.textContent = Math.round(bike.speed * 5.8);
-  dstEl.textContent = Math.round(bike.dist / 35); scrEl.textContent = score;
-}
-
-function drawWheel(x, y, r, rot) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = '#181818'; ctx.fill();
-  ctx.lineWidth = 5; ctx.strokeStyle = '#0a0a0a'; ctx.stroke();
-  for (let i = 0; i < 12; i++) { ctx.save(); ctx.rotate(i * Math.PI / 6); ctx.fillRect(-3, -r - 3.5, 6, 4.5); ctx.restore(); }
-  ctx.beginPath(); ctx.arc(0, 0, r - 7, 0, Math.PI * 2); ctx.strokeStyle = '#999'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1.3;
-  for (let i = 0; i < 8; i++) { let a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a)*(r-7), Math.sin(a)*(r-7)); ctx.stroke(); }
-  ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#ff6b35'; ctx.fill();
-  ctx.restore();
-}
-
-function draw() {
-  ctx.save(); ctx.scale(scale, scale);
-  const groundY = H - 72;
-
-  if (customBg) {
-    const imgRatio = customBg.width / customBg.height;
-    const drawH = groundY;
-    const drawW = Math.max(W, drawH * imgRatio);
-    const offset = (bike.dist * 0.25) % drawW;
-    ctx.drawImage(customBg, -offset, 0, drawW, drawH);
-    ctx.drawImage(customBg, drawW - offset, 0, drawW, drawH);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-    ctx.fillRect(0, 0, W, groundY);
-  } else {
-    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-    sky.addColorStop(0, '#1d2d50'); sky.addColorStop(0.55, '#5c3c6e'); sky.addColorStop(1, '#e07a5f');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, groundY);
-
-    ctx.fillStyle = 'rgba(255, 209, 102, 0.85)';
-    ctx.beginPath(); ctx.arc(W * 0.75, groundY * 0.42, 38, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-    clouds.forEach(cl => {
-      ctx.beginPath();
-      ctx.arc(cl.x, cl.y, 18 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 16 * cl.s, cl.y - 5 * cl.s, 22 * cl.s, 0, Math.PI * 2);
-      ctx.arc(cl.x + 34 * cl.s, cl.y, 16 * cl.s, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.fillStyle = '#2d284b'; ctx.beginPath(); ctx.moveTo(0, groundY);
-    for (let x = 0; x <= W + 200; x += 160) {
-      let off = (bike.dist * 0.1) % 320;
-      ctx.lineTo(x - off, groundY - (105 + Math.sin((x + off) * 0.012) * 42));
-    }
-    ctx.lineTo(W, groundY); ctx.fill();
-
-    ctx.fillStyle = '#1f2438'; ctx.beginPath(); ctx.moveTo(0, groundY);
-    for (let x = 0; x <= W + 200; x += 140) {
-      let off = (bike.dist * 0.22) % 280;
-      ctx.lineTo(x - off, groundY - (65 + Math.cos((x + off) * 0.018) * 28));
-    }
-    ctx.lineTo(W, groundY); ctx.fill();
-
-    trees.forEach(tx => {
-      ctx.fillStyle = '#132a13';
-      ctx.beginPath(); ctx.moveTo(tx, groundY - 58); ctx.lineTo(tx - 18, groundY - 12); ctx.lineTo(tx + 18, groundY - 12); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(tx, groundY - 76); ctx.lineTo(tx - 14, groundY - 36); ctx.lineTo(tx + 14, groundY - 36); ctx.fill();
-      ctx.fillStyle = '#3d251e'; ctx.fillRect(tx - 3, groundY - 12, 6, 12);
-    });
-  }
-
-  // Мелкий падающий снег на фоне
-  for (let s of snow) {
-    ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Дорога и разметка
-  ctx.fillStyle = '#26293a'; ctx.fillRect(0, groundY, W, 80);
-  ctx.fillStyle = '#ff6b35'; ctx.fillRect(0, groundY, W, 4);
-  ctx.fillStyle = 'rgba(255,255,255,0.28)';
-  for (let x = -(bike.dist % 110); x < W; x += 110) ctx.fillRect(x, groundY + 28, 48, 6);
-
-  // Трамплины
-  for (let r of ramps) {
-    const sx = r.x - bike.dist;
-    if (sx + r.w > -50 && sx < W + 50) {
-      ctx.fillStyle = '#e07a5f'; ctx.beginPath(); ctx.moveTo(sx, groundY); ctx.lineTo(sx + r.w, groundY - r.h); ctx.lineTo(sx + r.w, groundY); ctx.fill();
-      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx, groundY); ctx.lineTo(sx + r.w, groundY - r.h); ctx.stroke();
-    }
-  }
-
-  particles.forEach(p => { ctx.fillStyle = `rgba(${p.c},${p.a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill(); });
-
-  const rx = W * 0.24, ry = groundY - bike.r - bike.y, rot = bike.dist / bike.r;
-  if (bike.angle > 0.05) {
-    ctx.save(); ctx.translate(rx, ry); ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.arc(0, 0, 58, -Math.PI * 0.48, 0); ctx.stroke();
-    ctx.strokeStyle = 'rgba(6,214,160,0.7)'; ctx.beginPath(); ctx.arc(0, 0, 58, -68 * Math.PI / 180, -40 * Math.PI / 180); ctx.stroke();
-    ctx.restore();
-  }
-
-  ctx.save(); ctx.translate(rx, ry); ctx.rotate(-bike.angle);
-  ctx.strokeStyle = '#b0b5c0'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(45, -13); ctx.stroke();
-  ctx.strokeStyle = '#ffbe0b'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(30, -9); ctx.lineTo(47, -38); ctx.stroke();
-  ctx.fillStyle = '#7a828e'; ctx.fillRect(40, -24, 36, 25); ctx.fillStyle = '#4a4e58'; ctx.fillRect(46, -37, 24, 15);
-  ctx.strokeStyle = '#d8dee9'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(68, -28); ctx.lineTo(79, -19); ctx.lineTo(22, -36); ctx.stroke();
-  ctx.fillStyle = '#1e222b'; ctx.fillRect(-16, -43, 38, 12);
-  ctx.strokeStyle = '#ef233c'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(45, -13); ctx.lineTo(89, -51); ctx.lineTo(47, -38); ctx.closePath(); ctx.stroke();
-  ctx.strokeStyle = '#f4a261'; ctx.lineWidth = 6.5; ctx.beginPath(); ctx.moveTo(85, -59); ctx.lineTo(bike.base, 0); ctx.stroke();
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(85, -59); ctx.lineTo(80, -76); ctx.lineTo(88, -76); ctx.stroke();
-  ctx.fillStyle = '#ff6b35'; ctx.beginPath(); ctx.moveTo(-18, -47); ctx.lineTo(48, -45); ctx.lineTo(81, -57); ctx.lineTo(48, -36); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#14161c'; ctx.beginPath(); ctx.moveTo(11, -47); ctx.lineTo(66, -51); ctx.lineTo(64, -44); ctx.lineTo(13, -41); ctx.closePath(); ctx.fill();
- 
+    
